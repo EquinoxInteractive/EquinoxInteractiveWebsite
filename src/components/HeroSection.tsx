@@ -29,7 +29,6 @@ const HeroSection = () => {
         preload="auto"
         className="absolute inset-0 w-full h-full object-cover opacity-30 z-0"
       >
-        {/* video TARUH DI public/bg.mp4 */}
         <source src="/bg.mp4" type="video/mp4" />
       </video>
 

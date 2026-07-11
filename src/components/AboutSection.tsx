@@ -110,7 +110,7 @@ const AboutSection = () => {
                 : 'opacity-0 translate-y-8'
             }`}
           >
-            {/* 👇 pembatas ukuran khusus desktop */}
+            {/* pembatas ukuran khusus desktop */}
             <div className="relative mx-auto w-full max-w-md lg:max-w-sm xl:max-w-xs">
               <div className="absolute inset-0 gradient-border rounded-2xl blur-xl opacity-30" />
               <img

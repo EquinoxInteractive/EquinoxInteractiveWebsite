@@ -64,8 +64,6 @@ const Navbar = () => {
       } ${isVisible ? 'translate-y-0' : '-translate-y-full'}`}
     >
       <div className="container mx-auto px-4">
-        {/* MOBILE: flex justify-between (logo kiri, kontrol kanan) */}
-        {/* DESKTOP (md+): grid 3 kolom 1fr | auto | 1fr -> kolom tengah selalu simetris */}
         <div className="flex items-center justify-between h-16 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
           {/* KIRI: Logo */}
           <div className="flex items-center md:justify-start min-w-0">

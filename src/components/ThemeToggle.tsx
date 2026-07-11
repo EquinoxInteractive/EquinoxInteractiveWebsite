@@ -50,7 +50,6 @@ const ThemeToggle = () => {
         }
       );
     } catch {
-      // ignore
     }
   };
 

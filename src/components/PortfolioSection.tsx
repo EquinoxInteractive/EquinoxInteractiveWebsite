@@ -125,7 +125,7 @@ const PortfolioSection = () => {
               </div>
             </div>
 
-            {/* Mobile content (below image, < md) */}
+            {/* Mobile content */}
             <div className="md:hidden p-5 sm:p-6">
               <div className="flex flex-wrap gap-2 mb-4">
                 {tags.map(({ label, icon: Icon }) => (
