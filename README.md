@@ -2,14 +2,15 @@
 
 # Equinox Interactive
 
-**Official Studio Website — React + TypeScript + Vite**
+**Official Studio Website — Next.js + TypeScript + Tailwind CSS**
 
-[![React](https://img.shields.io/badge/React-18.3-61dafb?logo=react)](https://react.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6?logo=typescript)](https://www.typescriptlang.org)
-[![Vite](https://img.shields.io/badge/Vite-7.3-646cff?logo=vite)](https://vitejs.dev)
+[![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs)](https://nextjs.org)
+[![React](https://img.shields.io/badge/React-19-61dafb?logo=react)](https://react.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?logo=typescript)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-3.4-06b6d4?logo=tailwindcss)](https://tailwindcss.com)
-[![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-latest-000000)](https://ui.shadcn.com)
-[![License](https://img.shields.io/badge/License-Unlicensed-lightgrey)](./LICENSE)
+[![GSAP](https://img.shields.io/badge/GSAP-3.13-88ce02?logo=greensock)](https://gsap.com)
+[![shadcn/ui](https://img.shields.io/badge/shadcn%2Fui-Radix-000000)](https://ui.shadcn.com)
+[![License](https://img.shields.io/badge/License-Unlicensed-lightgrey)](#license)
 
 </div>
 
@@ -28,6 +29,7 @@
 - [Animations and Scroll Behavior](#animations-and-scroll-behavior)
 - [Typography](#typography)
 - [Social Links and Contact](#social-links-and-contact)
+- [Updating Content](#updating-content)
 - [Asset Management](#asset-management)
 - [Getting Started](#getting-started)
 - [Available Scripts](#available-scripts)
@@ -40,18 +42,18 @@
 
 ## Overview
 
-This repository contains the official website for **Equinox Interactive**, an independent game development studio founded in April 2025. The site serves as the studio's public-facing presence: showcasing the team, presenting game portfolio entries, and linking to social media channels.
+Official website of **Equinox Interactive**, an independent game studio founded in April 2025. It presents the studio story, the team, the game portfolio, and social links.
 
-The website is a single-page application (SPA) built with React 18, TypeScript, Vite 7, and Tailwind CSS. UI primitives are sourced from shadcn/ui backed by Radix UI. The design system supports full dark and light modes, driven by CSS custom properties and toggled via `next-themes`. Smooth-scroll navigation, intersection-observer-based entrance animations, and a view-transition-powered theme toggle give the site a cinematic, polished feel consistent with the studio's game aesthetic.
+Built with the Next.js App Router, TypeScript, and Tailwind CSS. The palette is taken from the studio logo (slate, silver, steel grey) with no gradients, in dark (default) and light themes. Interactive details include an ASCII-rendered logo, Lenis smooth scrolling synced with GSAP, text-scramble effects, and a circular view-transition theme toggle.
 
 ---
 
 ## Live Preview
 
-The portfolio section links to the first game release at:
+The portfolio section links to the first release:
 
 ```
-https://box-siege.vercel.app/
+https://boxsiege.vercel.app/
 ```
 
 ---
@@ -60,351 +62,145 @@ https://box-siege.vercel.app/
 
 | Layer | Library / Tool | Version |
 |---|---|---|
-| Framework | React | 18.3 |
-| Language | TypeScript | 5.8 |
-| Build tool | Vite (SWC) | 7.3 |
-| Styling | Tailwind CSS | 3.4 |
-| UI primitives | Radix UI (via shadcn/ui) | latest |
-| Routing | React Router DOM | 6.30 |
-| Server state | TanStack React Query | 5.83 |
-| Theme | next-themes | 0.3 |
-| Icons | Lucide React | 0.462 |
-| Animations | tailwindcss-animate | 1.0 |
-| Forms | React Hook Form + Zod | 7.61 / 3.25 |
-| Toast notifications | Sonner | 1.7 |
-| Testing | Vitest + Testing Library | 3.2 / 16.0 |
-| Linting | ESLint + typescript-eslint | 9.32 |
+| Framework | Next.js (App Router) | 15.3 |
+| UI | React | 19 |
+| Language | TypeScript | 5.7 |
+| Styling | Tailwind CSS + tailwindcss-animate | 3.4 / 1.0 |
+| UI primitives | shadcn/ui style (Radix Dialog, Tooltip, Slot, cva) | latest |
+| Animation | GSAP + ScrollTrigger | 3.13 |
+| Smooth scroll | Lenis | 1.3 |
+| Charts | Recharts | 2.15 |
+| Theme | next-themes | 0.4 |
+| Icons | Lucide React | 0.468 |
+
+> `npm run setup:registry` also clones the skill/registry repos (ui-ux-pro-max-skill, taste-skill, anatomy, skiper-ui, cult-ui, bklit-ui, evilcharts) into `.claude/skills/` and `vendor/` for reference. They are not imported by the app.
 
 ---
 
 ## Project Structure
 
 ```
-equinox-interactive-website/
+equinox-interactive-next/
 ├── public/
-│   ├── bg.mp4                  -- Video background for the hero section
-│   └── favicon.png
+│   ├── bg.mp4                  -- Hero background video (960p, grayscale, ~100 KB)
+│   ├── logo.png                -- Transparent logo mark (navbar, footer, ASCII logo)
+│   └── og.png                  -- Open Graph / Twitter image
+├── scripts/
+│   └── setup-registry.sh       -- Installs deps and clones reference repos
 ├── src/
-│   ├── assets/
-│   │   ├── logo.png            -- Studio logo (navbar + footer)
-│   │   ├── Team.png            -- Team photo used in the About section
-│   │   ├── box-siege.jpg       -- Portfolio hero image
-│   │   ├── BadutZY.jpg         -- Team member avatar
-│   │   ├── SwimmingFOX.jpg     -- Team member avatar
-│   │   └── Ari.jpg             -- Team member avatar
+│   ├── app/
+│   │   ├── layout.tsx          -- Fonts, metadata, providers
+│   │   ├── page.tsx            -- Composes all sections
+│   │   ├── not-found.tsx       -- 404 page
+│   │   ├── globals.css         -- Tailwind layers and design tokens
+│   │   └── icon.png            -- Favicon
+│   ├── assets/                 -- box-siege.jpg, BadutZY.jpg, SwimmingFOX.jpg, Ari.jpg
 │   ├── components/
-│   │   ├── Navbar.tsx          -- Fixed top navigation bar with hide-on-scroll
-│   │   ├── HeroSection.tsx     -- Full-screen video background landing section
-│   │   ├── AboutSection.tsx    -- Studio story, vision, and mission
-│   │   ├── TeamSection.tsx     -- Team member cards with GitHub links
-│   │   ├── PortfolioSection.tsx-- Cinematic game showcase card
-│   │   ├── ContactSection.tsx  -- Social media link cards
-│   │   ├── Footer.tsx          -- Footer with quick links and social icons
-│   │   ├── BackToTop.tsx       -- Fixed scroll-to-top button
-│   │   ├── ThemeToggle.tsx     -- Dark/light mode toggle with view transition
-│   │   ├── NavLink.tsx         -- React Router NavLink wrapper with active class
-│   │   └── ui/                 -- shadcn/ui generated primitives
-│   ├── hooks/
-│   │   ├── use-mobile.tsx      -- Breakpoint hook for responsive logic
-│   │   └── use-toast.ts        -- Toast state management hook
+│   │   ├── navbar.tsx          -- Floating nav, active section, mobile sheet
+│   │   ├── theme-toggle.tsx    -- Dark/light toggle with view transition
+│   │   ├── back-to-top.tsx
+│   │   ├── fx/                 -- Effects: ascii-logo, hero-video, preloader, smooth-scroll,
+│   │   │                          scramble-text, reveal, marquee, magnetic, count-up,
+│   │   │                          cursor, scroll-progress
+│   │   ├── sections/           -- hero, about, team, games, contact, footer,
+│   │   │                          section-header, pipeline-chart
+│   │   └── ui/                 -- button, badge, card, sheet, tooltip
 │   ├── lib/
+│   │   ├── data.ts             -- All site content (nav, team, games, socials)
+│   │   ├── scroll.ts           -- Shared Lenis instance + scrollToTarget()
 │   │   └── utils.ts            -- cn() class merging utility
-│   ├── pages/
-│   │   ├── Index.tsx           -- Root page, composes all sections in order
-│   │   └── NotFound.tsx        -- 404 fallback page
-│   ├── test/
-│   │   ├── example.test.ts     -- Example test file
-│   │   └── setup.ts            -- Vitest global setup (Testing Library matchers)
-│   ├── App.tsx                 -- Root component: providers, router, routes
-│   ├── App.css                 -- Global overrides and custom component styles
-│   ├── index.css               -- Tailwind directives, design tokens, base styles
-│   ├── main.tsx                -- Application entry point
-│   └── vite-env.d.ts           -- Vite environment type declarations
+│   ├── hooks/
+│   │   └── use-reduced-motion.ts
+│   └── css.d.ts                -- Allows importing .css files in TypeScript
 ├── components.json             -- shadcn/ui configuration
-├── eslint.config.js            -- ESLint flat config
-├── index.html                  -- Vite HTML entry, imports Google Fonts
-├── package.json
-├── postcss.config.js
-├── tailwind.config.ts          -- Tailwind theme extension and font families
+├── next.config.mjs
+├── tailwind.config.ts
+├── postcss.config.mjs
 ├── tsconfig.json
-├── tsconfig.app.json
-├── tsconfig.node.json
-├── vite.config.ts              -- Vite server, plugins, and path aliases
-└── vitest.config.ts            -- Vitest test environment setup
+└── package.json
 ```
 
 ---
 
 ## Pages and Sections
 
-The site is a single page (`Index.tsx`) that stacks all sections vertically. Navigation scrolls to anchors within the same document.
+A single page (`src/app/page.tsx`). Navigation scrolls to anchors with Lenis.
 
 | Anchor | Component | Description |
 |---|---|---|
-| `#home` | `HeroSection` | Full-screen hero with video background and CTA buttons |
-| `#about` | `AboutSection` | Studio story, vision, and mission with team photo |
-| `#team` | `TeamSection` | Three team member cards linking to GitHub profiles |
-| `#portfolio` | `PortfolioSection` | Featured game showcase (Box Siege) with coming-soon placeholders |
-| `#contact` | `ContactSection` | Social media links (TikTok, Twitter/X, Instagram) |
-
-The `Index.tsx` page composition is straightforward:
-
-```tsx
-// src/pages/Index.tsx
-import Navbar from '@/components/Navbar';
-import HeroSection from '@/components/HeroSection';
-import AboutSection from '@/components/AboutSection';
-import TeamSection from '@/components/TeamSection';
-import PortfolioSection from '@/components/PortfolioSection';
-import ContactSection from '@/components/ContactSection';
-import Footer from '@/components/Footer';
-import BackToTop from '@/components/BackToTop';
-
-const Index = () => (
-  <div className="min-h-screen bg-background text-foreground">
-    <Navbar />
-    <HeroSection />
-    <AboutSection />
-    <TeamSection />
-    <PortfolioSection />
-    <ContactSection />
-    <Footer />
-    <BackToTop />
-  </div>
-);
-
-export default Index;
-```
+| `#home` | `Hero` | Headline, CTA buttons, interactive ASCII logo, marquee |
+| `#about` | `About` | Story, vision, mission, `studio.log` card, animated stats |
+| `#team` | `Team` | Member cards with GitHub / website icons on hover |
+| `#portfolio` | `Games` | Released game cards, "Coming Soon" slots, pipeline chart |
+| `#contact` | `Contact` | TikTok, Twitter/X, Instagram cards |
 
 ---
 
 ## Component Reference
 
-### Navbar.tsx
+**Navbar** — Floating bar that hides when scrolling down and returns when scrolling up. Highlights the active section (IntersectionObserver) and opens a Radix-based sheet on mobile.
 
-A fixed top bar that hides when the user scrolls down and reappears when scrolling up. On mobile it collapses into a hamburger menu. Internally it tracks three pieces of state: whether the menu is open, whether the page has scrolled past 50px (triggers the glass backdrop), and whether the bar is currently visible.
+**Hero** — Letter-by-letter headline reveal that waits for the preloader, with `HeroVideo` as a subtle background.
 
-```tsx
-// Hide-on-scroll logic (simplified)
-useEffect(() => {
-  const handleScroll = () => {
-    const currentScrollY = window.scrollY;
-    setIsScrolled(currentScrollY > 50);
-    if (currentScrollY > 100) {
-      setIsVisible(currentScrollY < lastScrollY); // hide going down, show going up
-    } else {
-      setIsVisible(true);
-    }
-    setLastScrollY(currentScrollY);
-  };
-  window.addEventListener('scroll', handleScroll, { passive: true });
-  return () => window.removeEventListener('scroll', handleScroll);
-}, [lastScrollY]);
-```
+**AsciiLogo** — Renders `logo.png` as ASCII on a `<canvas>`. Drawn once; only a small region around the cursor is redrawn on hover, so idle cost is zero.
 
-All nav links use smooth-scroll with a fixed navbar height offset of `70px`:
+**HeroVideo** — Loads only on screens >= 1024px, skips reduced-motion and data-saver users, and pauses when off-screen.
 
-```tsx
-const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-  e.preventDefault();
-  const element = document.querySelector(href);
-  if (element) {
-    const navHeight = 70;
-    const elementPosition = element.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: elementPosition - navHeight, behavior: 'smooth' });
-  }
-  setIsMenuOpen(false);
-};
-```
+**Team** — Cards tilt toward the cursor. Hover icons appear only for the links filled in `data.ts`; touch devices show the icons below the card.
 
-The mobile hamburger button auto-closes at the `md` breakpoint via a `resize` event listener.
+**Games** — Renders everything from the `games` array. The pipeline chart and About stats are computed from the same data.
 
----
+**Preloader / Cursor / ScrollProgress** — Boot-sequence loader, ring cursor (fine pointers only), and a top progress bar.
 
-### HeroSection.tsx
-
-A full-viewport-height section with a `<video>` background (sourced from `public/bg.mp4`), a gradient overlay fading to the page background, and two CTA buttons. The video is served from `public/` so it is accessible at `/bg.mp4` without bundling through Vite.
-
-```tsx
-<video autoPlay loop muted playsInline preload="auto"
-  className="absolute inset-0 w-full h-full object-cover opacity-30 z-0">
-  <source src="/bg.mp4" type="video/mp4" />
-</video>
-```
-
-Both buttons use the same `scrollToSection` helper with the 70px offset.
-
----
-
-### AboutSection.tsx
-
-Uses `IntersectionObserver` to trigger entrance animations when the section enters the viewport at a 20% threshold. Content is split into a two-column layout on large screens: story/vision/mission text on the left, team photo on the right.
-
-```tsx
-useEffect(() => {
-  const observer = new IntersectionObserver(
-    ([entry]) => { if (entry.isIntersecting) setIsVisible(true); },
-    { threshold: 0.2 }
-  );
-  if (sectionRef.current) observer.observe(sectionRef.current);
-  return () => observer.disconnect();
-}, []);
-```
-
-The team image has a blurred gradient border glow behind it, achieved by layering an absolutely-positioned `div` with `blur-xl opacity-30` beneath the `<img>`.
-
----
-
-### TeamSection.tsx
-
-Renders three team member cards from a static `teamMembers` array. Each card wraps the avatar in an `<a>` to the member's GitHub profile. On hover, a semi-transparent primary-colored overlay with a centered GitHub icon appears.
-
-```tsx
-const teamMembers = [
-  { name: 'BadutZY',     role: 'Game Programmer', image: badutzy,     github: 'https://github.com/BadutZY'    },
-  { name: 'SwimmingFox', role: 'Sprite Artist',   image: swimmingfox, github: 'https://github.com/Marrwertz' },
-  { name: 'Ari8Bit',    role: 'Sound Designer',  image: ari8bit,     github: 'https://github.com/AriAja17'  },
-];
-```
-
-Cards are staggered with `transitionDelay` computed as `200 + index * 150` milliseconds.
-
----
-
-### PortfolioSection.tsx
-
-A single featured game entry (Box Siege) rendered as a full-bleed cinematic card. Separate layouts are rendered for desktop (`md` and up, content overlaid on the image) and mobile (content below the image). The card has ambient glow decorators in the background using absolutely positioned divs with `blur-[120px]`.
-
-Two placeholder cards below it indicate future projects:
-
-```tsx
-{[1, 2].map((i) => (
-  <div key={i} className="aspect-video rounded-2xl border border-dashed border-border ...">
-    <p className="font-orbitron tracking-[0.4em] text-muted-foreground">PROJECT 0{i + 1}</p>
-    <p className="text-2xl font-orbitron font-bold text-foreground/40">Coming Soon</p>
-  </div>
-))}
-```
-
----
-
-### ContactSection.tsx
-
-Three social media cards (TikTok, Twitter/X, Instagram) each linking externally with `target="_blank" rel="noopener noreferrer"`. Icons are inline SVGs. Hover color transitions are defined per card via the `color` field in the data array.
-
----
-
-### ThemeToggle.tsx
-
-Uses the View Transition API to animate the theme switch as a circular reveal expanding from the toggle button's position. Falls back to an instant switch when the API is unavailable (Firefox, older Safari).
-
-```tsx
-const transition = doc.startViewTransition(() => { setTheme(next); });
-await transition.ready;
-document.documentElement.animate(
-  {
-    clipPath: [
-      `circle(0px at ${x}px ${y}px)`,
-      `circle(${endRadius}px at ${x}px ${y}px)`,
-    ],
-  },
-  { duration: 650, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
-);
-```
-
-The Sun and Moon icons are cross-faded via CSS `opacity` and `rotate` transitions, rendered only after the component mounts to avoid hydration mismatch.
-
----
-
-### BackToTop.tsx
-
-A fixed button anchored to the bottom-right of the viewport. Appears after the user scrolls past 300px. Uses `window.scrollTo({ top: 0, behavior: 'smooth' })`.
-
----
-
-### Footer.tsx
-
-Three-column layout: brand identity (logo + tagline), quick links (same smooth-scroll navigation as the navbar), and social icon links. On mobile it stacks to a single column and centers everything.
+**Reveal / ScrambleText / Magnetic / CountUp / Marquee** — Reusable GSAP-driven effects.
 
 ---
 
 ## Theming System
 
-The design system is built entirely on CSS custom properties defined in `src/index.css`. Both light and dark themes are declared; `next-themes` swaps the `.dark` class on `<html>` to switch between them. The default theme is dark, with system detection disabled:
+Tokens are CSS variables in `src/app/globals.css`, stored as bare HSL channels so Tailwind opacity modifiers work (`bg-primary/20`). `next-themes` toggles the `.dark` class; default is dark.
 
 ```tsx
-// src/App.tsx
+// src/app/layout.tsx
 <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
 ```
 
-### Color Tokens (Dark Theme)
-
-| Token | Value | Usage |
+| Token (dark) | Value | Usage |
 |---|---|---|
-| `--background` | `235 40% 5%` | Page background |
-| `--foreground` | `210 40% 98%` | Primary text |
-| `--primary` | `265 95% 68%` | Accent purple (buttons, gradients) |
-| `--secondary` | `174 95% 55%` | Teal accent |
-| `--accent` | `330 95% 65%` | Pink accent |
-| `--muted` | `235 25% 14%` | Subtle surface backgrounds |
-| `--card` | `235 35% 8%` | Card backgrounds |
-| `--border` | CSS variable | Borders and dividers |
-
-All tokens are expressed as bare HSL channel values (`H S% L%`) so Tailwind's opacity modifier syntax works correctly, for example `bg-primary/20` for a 20% opacity primary.
+| `--background` | `222 19% 9%` | Page background (logo slate) |
+| `--foreground` | `220 9% 90%` | Primary text |
+| `--primary` | `220 5% 71%` | Silver accent (logo) |
+| `--accent` | `220 5% 35%` | Mid grey |
+| `--secondary` | `222 10% 20%` | Dark grey surfaces |
+| `--card` | `222 18% 12%` | Card backgrounds |
+| `--border` | `222 11% 20%` | Borders and dividers |
 
 ---
 
 ## Routing
 
-React Router DOM v6 is configured in `src/App.tsx` with two routes:
-
-```tsx
-<BrowserRouter>
-  <Routes>
-    <Route path="/"  element={<Index />} />
-    <Route path="*"  element={<NotFound />} />
-  </Routes>
-</BrowserRouter>
-```
-
-All navigation within the site is anchor-based smooth scroll — React Router is present for the 404 fallback and future multi-page expansion.
+Next.js App Router: `/` renders `page.tsx` and unknown paths render `not-found.tsx`. In-page navigation is anchor-based (`#home`, `#about`, `#team`, `#portfolio`, `#contact`).
 
 ---
 
 ## Animations and Scroll Behavior
 
-Entrance animations rely on `IntersectionObserver`. Each section holds a `isVisible` boolean that flips to `true` once the section crosses a threshold (typically 20%). Tailwind transitions drive the visual change:
-
-```tsx
-className={`transition-all duration-700 ${
-  isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-}`}
-```
-
-Staggered children use inline `style={{ transitionDelay: '${n}ms' }}`.
-
-Custom Tailwind animations defined in `tailwind.config.ts`:
-
-| Animation | Keyframes | Usage |
-|---|---|---|
-| `animate-fade-in` | opacity 0 to 1 over 0.6s | Hero heading |
-| `animate-slide-up` | opacity + translateY over 0.6s | Hero subtext and buttons |
-| `animate-float` | translateY 0 to -20px, loop | Decorative floating elements |
-| `animate-bounce-slow` | built-in modified | Scroll indicator chevron |
+- **Lenis** smooth scroll is synced to the GSAP ticker and ScrollTrigger (`fx/smooth-scroll.tsx`).
+- **Reveal** fades and lifts elements into view with ScrollTrigger.
+- **ScrambleText** decodes text on view or hover.
+- Everything respects `prefers-reduced-motion`.
 
 ---
 
 ## Typography
 
-Two font families are imported from Google Fonts in `index.html`:
+Loaded with `next/font/google` in `layout.tsx` and exposed as CSS variables.
 
-| Family | Weights | Used for |
+| Family | Tailwind class | Used for |
 |---|---|---|
-| Orbitron | 400–900 | Headings, nav links, labels, buttons |
-| Poppins | 300–800 | Body text, descriptions |
-| Space Grotesk | 400–700 | Supplementary UI text |
-
-They are registered in `tailwind.config.ts` as `font-orbitron` and `font-poppins` utility classes.
+| Orbitron | `font-orbitron` | Headings, display text |
+| Poppins | `font-sans` | Body text |
+| JetBrains Mono | `font-mono` | Labels, buttons, ASCII |
 
 ---
 
@@ -416,25 +212,45 @@ They are registered in `tailwind.config.ts` as `font-orbitron` and `font-poppins
 | Twitter / X | @EquinoxIntratve | https://x.com/EquinoxIntratve |
 | Instagram | @equinox.interactive | https://instagram.com/equinox.interactive |
 
-These are defined as static arrays in both `ContactSection.tsx` and `Footer.tsx`. To update them, edit the `socialLinks` array in each file.
+Edit the `socialLinks` array in `src/lib/data.ts`; the Contact section and Footer both read from it.
+
+---
+
+## Updating Content
+
+All content lives in `src/lib/data.ts`.
+
+**Add a game** — add an object to `games` (a commented example is included):
+
+```ts
+{
+  slug: 'new-game',
+  title: 'New Game',
+  status: 'released',            // or 'coming-soon'
+  platform: 'PC',
+  tags: ['Co-Op'],
+  description: 'Short description with a highlighted phrase.',
+  highlight: 'highlighted phrase',
+  url: 'https://example.com',
+  image: newGameImage,           // import from src/assets
+  technologies: ['Unity', 'C#'],
+  meta: [{ value: '2026', label: 'Released' }],
+}
+```
+
+**Team links** — set `links: { github, website }` per member. Only the filled links get a hover icon (GitHub icon or globe icon).
 
 ---
 
 ## Asset Management
 
-Static assets imported by components are placed in `src/assets/` and handled by Vite's asset pipeline (hashed filenames in production):
-
-```
-src/assets/
-├── logo.png          -- 1:1 square, used at h-8/h-10 (32–40px)
-├── Team.png          -- Team group photo, used at max-w-xs in About section
-├── box-siege.jpg     -- 16:9 game screenshot, hero image in Portfolio
-├── BadutZY.jpg       -- Team member avatar, rendered at 160x160 / 192x192px
-├── SwimmingFOX.jpg   -- Team member avatar
-└── Ari.jpg           -- Team member avatar
-```
-
-The video background (`bg.mp4`) is placed in `public/` so it is served directly as `/bg.mp4` without bundling. This avoids including a large binary in the Vite module graph.
+| Location | Contents | Notes |
+|---|---|---|
+| `src/assets/` | Team avatars, `box-siege.jpg` | Imported statically and served through `next/image` |
+| `public/logo.png` | Transparent logo mark | Also sampled by the ASCII logo |
+| `public/bg.mp4` | Hero background video | Served directly as `/bg.mp4` |
+| `public/og.png` | Social share image | Used for Open Graph / Twitter |
+| `src/app/icon.png` | Favicon | Picked up automatically by Next.js |
 
 ---
 
@@ -442,54 +258,24 @@ The video background (`bg.mp4`) is placed in `public/` so it is served directly 
 
 ### Requirements
 
-- Node.js 18 or later
-- npm 9 or later (or an equivalent package manager)
+- Node.js 18.18 or later
+- npm 9 or later
 
 ### Installation
 
 ```bash
-# Clone the repository
-git clone https://github.com/your-org/equinox-interactive-website.git
-cd equinox-interactive-website
-
-# Install dependencies
+git clone <your-repo-url>
+cd equinox-interactive-next
 npm install
-
-# Start the development server
 npm run dev
 ```
 
-The development server starts at `http://localhost:8080` by default (configured in `vite.config.ts`). Hot Module Replacement is enabled; the error overlay is disabled to reduce visual noise during development.
+The dev server runs at `http://localhost:3000`.
 
-### Path Alias
-
-The `@` alias resolves to `src/`. All internal imports should use this alias:
+The `@` alias resolves to `src/` (set in `tsconfig.json`):
 
 ```ts
-// Correct
-import Navbar from '@/components/Navbar';
 import { cn } from '@/lib/utils';
-
-// Avoid
-import Navbar from '../../components/Navbar';
-```
-
-This is configured in both `vite.config.ts` and `tsconfig.app.json`:
-
-```ts
-// vite.config.ts
-resolve: {
-  alias: { '@': path.resolve(__dirname, './src') }
-}
-```
-
-```json
-// tsconfig.app.json
-{
-  "compilerOptions": {
-    "paths": { "@/*": ["./src/*"] }
-  }
-}
 ```
 
 ---
@@ -498,124 +284,71 @@ resolve: {
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start Vite development server on port 8080 |
-| `npm run build` | Production build output to `dist/` |
-| `npm run build:dev` | Development-mode build (source maps, no minification) |
-| `npm run preview` | Serve the production build locally for inspection |
-| `npm run lint` | Run ESLint across all TypeScript and TSX files |
-| `npm run test` | Run Vitest test suite once |
-| `npm run test:watch` | Run Vitest in watch mode |
+| `npm run dev` | Start the Next.js dev server |
+| `npm run build` | Create the production build |
+| `npm run start` | Serve the production build |
+| `npm run setup:registry` | Install deps and clone reference skill/registry repos |
 
 ---
 
 ## Build and Deployment
 
-### Production Build
-
 ```bash
 npm run build
+npm run start
 ```
 
-Output is written to `dist/`. The build uses `@vitejs/plugin-react-swc` for fast TypeScript transpilation via SWC.
+Checklist before deploying:
 
-### Deployment Checklist
-
-Before deploying, confirm the following:
-
-1. `public/bg.mp4` is present — the hero section video will silently fail without it.
-2. All Google Fonts are loading correctly; the import is in `index.html` so it is not affected by Vite's bundling.
-3. Social links in `ContactSection.tsx` and `Footer.tsx` are up to date.
-4. The portfolio link (`https://box-siege.vercel.app/`) resolves correctly.
-5. Run `npm run lint` and `npm run test` with zero errors before pushing.
-
-### Recommended Deployment Platforms
-
-The project is a static SPA and can be deployed to any static hosting service. Configure the host to serve `index.html` for all routes (SPA fallback) so that direct navigation to `/*` routes does not 404.
+1. `public/bg.mp4`, `public/logo.png`, and `public/og.png` are present.
+2. Social links and the Box Siege URL in `src/lib/data.ts` are up to date.
+3. `og.png` is correct (the current logo image contains a typo, "INTERAACTIVE").
+4. Google Search Console verification is set in `src/app/layout.tsx` (`metadata.verification.google`).
 
 | Platform | Notes |
 |---|---|
-| Vercel | Connect the GitHub repo; zero-config for Vite |
-| Netlify | Add `_redirects` file: `/* /index.html 200` |
-| GitHub Pages | Use `gh-pages` package with `base` set in `vite.config.ts` |
+| Vercel | Recommended. Import the repo; zero config for Next.js |
+| Netlify | Use the official Next.js runtime |
+| Self-hosted | `npm run build && npm run start` on Node 18.18+ |
 
 ---
 
 ## Configuration Reference
 
-### vite.config.ts
-
-```ts
-export default defineConfig(({ mode }) => ({
-  server: {
-    host: '::',   // Listens on all interfaces including IPv6
-    port: 8080,
-    hmr: { overlay: false },
-  },
-  plugins: [
-    react(),                                          // SWC-powered React plugin
-    mode === 'development' && componentTagger(),      // lovable-tagger (dev only)
-  ].filter(Boolean),
-  resolve: {
-    alias: { '@': path.resolve(__dirname, './src') },
-  },
-}));
-```
-
-### tailwind.config.ts
-
-Key extensions on top of the Tailwind defaults:
-
-- Custom font families: `font-orbitron`, `font-poppins`
-- Extended color palette with full shadcn/ui token set plus `dark`, `light`, and gray scale overrides
-- Custom `keyframes` and `animation` utilities: `fade-in`, `slide-up`, `float`
-- `darkMode: ['class']` — theme switching via the `.dark` class on `<html>`
-
-### components.json (shadcn/ui)
-
-```json
-{
-  "style": "default",
-  "rsc": false,
-  "tsx": true,
-  "tailwind": { "config": "tailwind.config.ts", "css": "src/index.css", "baseColor": "slate" },
-  "aliases": { "components": "@/components", "utils": "@/lib/utils" }
-}
-```
+- **`next.config.mjs`** — `reactStrictMode` and AVIF/WebP image formats.
+- **`tailwind.config.ts`** — `darkMode: ['class']`, font families, shadcn color tokens, and `marquee`, `blink`, `floaty` animations.
+- **`components.json`** — shadcn/ui config (`new-york` style, CSS variables, `@/` aliases). Add components with `npx shadcn@latest add <component>`.
+- **`tsconfig.json`** — strict mode and the `@/*` path alias.
 
 ---
 
 ## Contributing
 
-Contributions are welcome. To contribute:
-
 1. Fork this repository.
-2. Create a new branch: `git checkout -b feature/your-feature-name`
-3. Make your changes and verify them in the development server.
-4. Run `npm run lint` and `npm run test` before committing.
-5. Commit with a descriptive message: `git commit -m "feat: description of change"`
-6. Push your branch: `git push origin feature/your-feature-name`
-7. Open a Pull Request describing what was changed and why.
+2. Create a branch: `git checkout -b feature/your-feature-name`
+3. Make your changes and check them with `npm run dev` and `npm run build`.
+4. Commit: `git commit -m "feat: description of change"`
+5. Push and open a Pull Request.
 
-### Coding Conventions
+Conventions:
 
-- All components are written as named function declarations and exported as `default`.
-- Internal imports use the `@/` path alias at all times.
-- Static data arrays (nav links, team members, social links) are declared at module scope above the component, not inside it.
-- `IntersectionObserver` instances are always cleaned up with `observer.disconnect()` in the `useEffect` return function.
-- Event listeners added via `window.addEventListener` are always cleaned up in the `useEffect` return function with the matching `removeEventListener` call.
-- New UI primitives should be generated via `npx shadcn-ui@latest add <component>` rather than written by hand.
+- Use the `@/` alias for internal imports.
+- Keep site content in `src/lib/data.ts`, not inside components.
+- Mark components that use hooks or browser APIs with `'use client'`.
+- Clean up listeners, observers, and GSAP contexts in the `useEffect` return.
+- Respect `prefers-reduced-motion` for any new animation.
 
 ---
 
 ## License
 
-This project is currently unlicensed. All rights are retained by Equinox Interactive unless otherwise specified. Contact the project maintainer before using code or assets from this repository in other works.
+This project is currently unlicensed. All rights are retained by Equinox Interactive unless otherwise specified. Contact the maintainer before using code or assets from this repository elsewhere.
 
 ---
 
 <div align="center">
 
-**Equinox Interactive — Built with React, TypeScript, and Vite**
+**Equinox Interactive — Built with Next.js, TypeScript, and Tailwind CSS**
 
 *Small Team. Big Dreams.*
 

@@ -1,139 +1,101 @@
-import { useState, useEffect } from 'react';
-import logo from '@/assets/logo.png';
-import ThemeToggle from '@/components/ThemeToggle';
+'use client';
+import { useEffect, useState } from 'react';
+import { Menu } from 'lucide-react';
+import { navLinks } from '@/lib/data';
+import { scrollToTarget } from '@/lib/scroll';
+import { cn } from '@/lib/utils';
+import ThemeToggle from './theme-toggle';
+import ScrambleText from './fx/scramble-text';
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from './ui/sheet';
 
-const navLinks = [
-  { href: '#home', label: 'Home' },
-  { href: '#about', label: 'About' },
-  { href: '#team', label: 'Team' },
-  { href: '#portfolio', label: 'Games' },
-  { href: '#contact', label: 'Contact' },
-];
-
-const Navbar = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
-  const [lastScrollY, setLastScrollY] = useState(0);
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const [active, setActive] = useState('#home');
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      setIsScrolled(currentScrollY > 50);
-      if (currentScrollY > 100) {
-        setIsVisible(currentScrollY < lastScrollY);
-      } else {
-        setIsVisible(true);
-      }
-      setLastScrollY(currentScrollY);
+    let last = 0;
+    const on = () => {
+      const y = window.scrollY;
+      setScrolled(y > 40);
+      setHidden(y > 140 && y > last);
+      last = y;
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [lastScrollY]);
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) setIsMenuOpen(false);
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
   }, []);
 
-  const handleNavClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    href: string
-  ) => {
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(`#${e.target.id}`)),
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    navLinks.forEach((l) => {
+      const el = document.querySelector(l.href);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
+  }, []);
+
+  const go = (e: React.MouseEvent, href: string) => {
     e.preventDefault();
-    const element = document.querySelector(href);
-    if (element) {
-      const navHeight = 70;
-      const elementPosition =
-        element.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({
-        top: elementPosition - navHeight,
-        behavior: 'smooth',
-      });
-    }
-    setIsMenuOpen(false);
+    setOpen(false);
+    setTimeout(() => scrollToTarget(href), open ? 250 : 0);
   };
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled ? 'glass-effect border-b border-border' : 'bg-transparent'
-      } ${isVisible ? 'translate-y-0' : '-translate-y-full'}`}
-    >
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between h-16 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4">
-          {/* KIRI: Logo */}
-          <div className="flex items-center md:justify-start min-w-0">
-            <a
-              href="#home"
-              onClick={(e) => handleNavClick(e, '#home')}
-              className="flex items-center space-x-3 group min-w-0"
-            >
-              <img
-                src={logo}
-                alt="Equinox Interactive"
-                className="h-8 w-8 shrink-0 transition-transform duration-300 group-hover:scale-110"
-              />
-              <span className="font-orbitron font-bold text-sm sm:text-lg whitespace-nowrap overflow-hidden text-ellipsis">
-                <span className="sm:hidden">Equinox</span>
-                <span className="hidden sm:inline">Equinox Interactive</span>
-              </span>
-            </a>
-          </div>
+    <header className={cn('fixed inset-x-0 top-0 z-[60] transition-transform duration-500', hidden && '-translate-y-full')}>
+      <div className="container pt-3">
+        <nav className={cn('flex h-14 items-center justify-between border px-3 transition-all duration-500 md:px-4',
+          scrolled ? 'border-border bg-background/95' : 'border-transparent bg-transparent')}>
+          <a href="#home" onClick={(e) => go(e, '#home')} className="group flex min-w-0 items-center gap-3" data-cursor="HOME">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.png" alt="Equinox Interactive" className="h-8 w-8 shrink-0 transition-transform duration-500 group-hover:rotate-[8deg] group-hover:scale-110 brightness-[.35] dark:brightness-100" />
+            <span className="truncate font-orbitron text-sm font-bold sm:text-base">
+              <span className="sm:hidden">Equinox</span>
+              <span className="hidden sm:inline">Equinox Interactive</span>
+            </span>
+          </a>
 
-          {/* TENGAH: Desktop Links */}
-          <div className="hidden md:flex items-center justify-center space-x-8">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="nav-link font-medium"
-                onClick={(e) => handleNavClick(e, link.href)}
-              >
-                {link.label}
+          <div className="hidden items-center md:flex">
+            {navLinks.map((l, i) => (
+              <a key={l.href} href={l.href} onClick={(e) => go(e, l.href)} data-active={active === l.href} className="nav-pill-link">
+                <span className="mr-1.5 text-muted-foreground/60">0{i}</span>
+                <ScrambleText text={l.label} onView={false} />
+                <span className={cn('absolute inset-x-4 -bottom-0.5 h-px origin-left bg-primary transition-transform duration-500', active === l.href ? 'scale-x-100' : 'scale-x-0')} />
               </a>
             ))}
           </div>
 
-          {/* KANAN: Theme toggle + Mobile button */}
-          <div className="flex items-center gap-3 md:justify-end">
+          <div className="flex items-center gap-2">
             <ThemeToggle />
-            <button
-              className={`md:hidden flex flex-col justify-center items-center w-10 h-10 space-y-1.5 ${
-                isMenuOpen ? 'hamburger-active' : ''
-              }`}
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle menu"
-            >
-              <span className="hamburger-line" />
-              <span className="hamburger-line" />
-              <span className="hamburger-line" />
-            </button>
+            <Sheet open={open} onOpenChange={setOpen}>
+              <SheetTrigger asChild>
+                <button className="flex h-10 w-10 items-center justify-center border border-border md:hidden" aria-label="Open menu">
+                  <Menu className="h-5 w-5" />
+                </button>
+              </SheetTrigger>
+              <SheetContent>
+                <SheetTitle className="font-mono text-[11px] uppercase tracking-[0.3em] text-muted-foreground">// navigation</SheetTitle>
+                <SheetDescription className="sr-only">Site navigation</SheetDescription>
+                <div className="mt-10 flex flex-1 flex-col gap-1">
+                  {navLinks.map((l, i) => (
+                    <SheetClose asChild key={l.href}>
+                      <a href={l.href} onClick={(e) => go(e, l.href)}
+                        className={cn('group flex items-baseline gap-4 border-b border-border py-5 font-orbitron text-3xl font-bold transition-colors hover:text-primary', active === l.href ? 'text-foreground' : 'text-muted-foreground')}>
+                        <span className="font-mono text-xs text-muted-foreground">0{i}</span>
+                        {l.label}
+                      </a>
+                    </SheetClose>
+                  ))}
+                </div>
+                <p className="mono-label">Small Team. Big Dreams.</p>
+              </SheetContent>
+            </Sheet>
           </div>
-        </div>
-
-        {/* Mobile Menu */}
-        <div className={`mobile-menu md:hidden ${isMenuOpen ? 'show' : ''}`}>
-          <div className="py-4 space-y-4">
-            {navLinks.map((link, index) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="block py-2 text-center font-medium text-foreground/80 hover:text-foreground transition-colors"
-                onClick={(e) => handleNavClick(e, link.href)}
-                style={{ animationDelay: `${index * 50}ms` }}
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </div>
+        </nav>
       </div>
-    </nav>
+    </header>
   );
-};
-
-export default Navbar;
+}
